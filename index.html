@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java 八股文 | Java Interview Notes</title>
+<style>
+:root{
+  --bg:#0d1117;--bg2:#161b22;--card:#1c2129;--border:#30363d;
+  --text:#c9d1d9;--muted:#8b949e;--accent:#58a6ff;--accent2:#7ee787;--tag:#1f6feb33;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+header{background:linear-gradient(135deg,#1f6feb33,#a371f733);border-bottom:1px solid var(--border);padding:48px 20px 40px;text-align:center}
+header h1{font-size:2.2rem;background:linear-gradient(90deg,#58a6ff,#a371f7,#7ee787);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:8px}
+header p{color:var(--muted)}
+.search-wrap{max-width:560px;margin:20px auto 0}
+#search{width:100%;padding:12px 20px;border-radius:12px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-size:1rem;outline:none}
+#search:focus{border-color:var(--accent)}
+.layout{display:flex;max-width:1200px;margin:0 auto;min-height:80vh}
+nav{width:230px;padding:24px 12px;border-right:1px solid var(--border);position:sticky;top:0;height:calc(100vh - 170px);overflow-y:auto}
+nav a{display:block;padding:8px 14px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:.95rem;transition:.15s}
+nav a:hover{color:var(--text);background:var(--bg2)}
+nav a.active{color:var(--accent);background:var(--tag)}
+main{flex:1;padding:28px;max-width:880px}
+.cat-title{font-size:1.5rem;margin:32px 0 16px;padding-bottom:8px;border-bottom:2px solid var(--accent);color:#fff}
+.q{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:14px;overflow:hidden;transition:border-color .2s}
+.q:hover{border-color:var(--accent)}
+.q button{width:100%;text-align:left;background:none;border:none;color:var(--text);font-size:1.02rem;font-weight:600;padding:16px 18px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.q button .arrow{transition:.25s;color:var(--accent);flex-shrink:0}
+.q.open .arrow{transform:rotate(180deg)}
+.a{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.a-inner{padding:4px 18px 18px;color:var(--text);border-top:1px dashed var(--border);margin:0 0;padding-top:14px}
+.a-inner ul{padding-left:20px;margin:8px 0}
+.a-inner li{margin:6px 0}
+.a-inner code{background:#8b949e26;padding:2px 6px;border-radius:5px;font-size:.9em;color:#ffa657}
+.a-inner strong{color:var(--accent2)}
+footer{text-align:center;color:var(--muted);padding:32px;border-top:1px solid var(--border);font-size:.9rem}
+footer a{color:var(--accent)}
+.tag{display:inline-block;background:var(--tag);color:var(--accent);border-radius:20px;padding:1px 10px;font-size:.75rem;margin-left:8px;vertical-align:middle}
+@media(max-width:800px){nav{display:none}}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>☕ Java 八股文</h1>
+  <p>高频面试题速查 · 点击题目展开答案 · Ctrl+F / 搜索框快速定位</p>
+  <div class="search-wrap"><input id="search" placeholder="🔍 搜索题目或关键词，如 HashMap、线程池、索引…"></div>
+</header>
+<div class="layout">
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<footer>由 <a href="https://github.com/songqi1207">songqi1207</a> 整理 · 内容持续更新中 · <a href="https://github.com/songqi1207">GitHub 主页</a></footer>
+<script>
+const DATA = {
+"Java 基础":[
+ {q:"== 和 equals 的区别？",a:`<ul><li><code>==</code>：基本类型比值，引用类型比<strong>内存地址</strong></li><li><code>equals</code>：Object 默认等同 <code>==</code>，但 String/Integer 等重写后<strong>比较内容</strong></li><li>重写 <code>equals</code> 必须同时重写 <code>hashCode</code>，否则 HashMap 中同值对象会落到不同桶</li></ul>`},
+ {q:"String 为什么设计成不可变？",a:`<ul><li><strong>安全</strong>：字符串常量池共享、作为类加载参数不会被篡改</li><li><strong>线程安全</strong>：不可变对象天然并发安全</li><li><strong>hashCode 缓存</strong>：hash 值只算一次，适合做 HashMap 的 key</li></ul>`},
+ {q:"HashMap 和 Hashtable 的区别？",a:`<ul><li>HashMap<strong>线程不安全</strong>、允许 null key/value；Hashtable 全表锁、线程安全但不允许 null</li><li>HashMap 初始容量 16、扩容 2 倍；Hashtable 初始 11、扩容 2n+1</li><li>并发场景用 <code>ConcurrentHashMap</code>，不用 Hashtable</li></ul>`},
+ {q:"接口和抽象类的区别？",a:`<ul><li>抽象类是<strong>is-a</strong>（模板），接口是<strong>can-do</strong>（能力契约）</li><li>抽象类可有构造器、成员变量、任意方法；接口变量默认 public static final，Java 8 后可有 default/static 方法</li><li>类单继承、可实现多接口</li></ul>`},
+ {q:"final、finally、finalize 区别？",a:`<ul><li><code>final</code>：修饰类（不可继承）/方法（不可重写）/变量（不可重赋值）</li><li><code>finally</code>：try-catch 必执行块，用于释放资源</li><li><code>finalize</code>：Object 方法，GC 前回调，Java 9 已废弃，用 try-with-resources 代替</li></ul>`},
+ {q:"深拷贝和浅拷贝？",a:`<ul><li>浅拷贝：只复制引用，新旧对象<strong>共享内部对象</strong></li><li>深拷贝：递归复制所有引用对象，完全独立</li><li>实现：重写 clone 逐层拷贝 / 序列化反序列化 / 拷贝构造器</li></ul>`},
+ {q:"Java 异常体系？受检和非受检异常？",a:`<ul><li>Throwable 下分 <strong>Error</strong>（OOM、StackOverflow，不应捕获）和 <strong>Exception</strong></li><li>受检异常（IOException 等）：编译期强制 try-catch 或 throws</li><li>非受检异常（RuntimeException 及子类）：NPE、越界等，编译器不检查</li></ul>`}
+],
+"集合框架":[
+ {q:"HashMap 的底层原理（1.8）？",a:`<ul><li>数组 + 链表 + <strong>红黑树</strong>（链表长度≥8 且数组长度≥64 时树化）</li><li>put：hash(key) & (n-1) 定位桶 → 空则新建 → 链尾插入 → 超阈值扩容 2 倍</li><li>扩容后元素新位置 = 原位置或 原位置+旧容量（hash 高位是 0 还是 1）</li></ul>`},
+ {q:"HashMap 为什么容量是 2 的幂？",a:`<ul><li><code>hash & (n-1)</code> 等价于取模但<strong>效率高得多</strong></li><li>n-1 二进制全 1，使 hash 每一位都参与散列，分布均匀</li><li>扩容 2 倍后只需看新增的一位即可重定位，rehash 快</li></ul>`},
+ {q:"HashMap 线程不安全会怎样？ConcurrentHashMap 怎么解决？",a:`<ul><li>JDK7 头插法扩容可能成环 → <strong>死循环</strong>；1.8 尾插不成环但仍会丢数据</li><li>ConcurrentHashMap 1.8：CAS + <code>synchronized</code> 锁单个桶头节点，锁粒度细</li><li>size 用 CounterCell 分片计数（思路同 LongAdder）</li></ul>`},
+ {q:"ArrayList 和 LinkedList 的区别？",a:`<ul><li>ArrayList：动态数组，随机访问 O(1)，中间插入删除 O(n) 需移动元素</li><li>LinkedList：双向链表，头尾插入 O(1)，随机访问 O(n)</li><li>实际开发多数场景 ArrayList 更快（CPU 缓存友好）</li></ul>`},
+ {q:"fail-fast 和 fail-safe？",a:`<ul><li>fail-fast：遍历时结构被修改抛 <code>ConcurrentModificationException</code>，靠 modCount 校验（ArrayList、HashMap）</li><li>fail-safe：在副本上遍历，不抛异常但可能读到旧数据（CopyOnWriteArrayList）</li><li>正确做法：用 <code>Iterator.remove()</code></li></ul>`}
+],
+"并发编程":[
+ {q:"synchronized 和 ReentrantLock 的区别？",a:`<ul><li>synchronized：JVM 层关键字，自动释放锁，1.6 后有偏向锁/轻量级锁优化</li><li>ReentrantLock：API 层，支持<strong>可中断、超时（tryLock）、公平锁、多个 Condition</strong></li><li>简单场景用 synchronized，需要高级功能用 ReentrantLock</li></ul>`},
+ {q:"volatile 的作用和原理？",a:`<ul><li><strong>可见性</strong>：写操作立即刷回主存，读强制从主存取（MESI + 内存屏障）</li><li><strong>禁止指令重排</strong>：插入内存屏障</li><li>不保证原子性：<code>i++</code> 依然不安全；典型应用：双重检查锁单例的实例字段</li></ul>`},
+ {q:"线程池核心参数与工作流程？",a:`<ul><li>7 参数：corePoolSize、maximumPoolSize、keepAliveTime、workQueue、threadFactory、handler、（unit）</li><li>流程：核心线程 → 队列 → <strong>非核心线程</strong> → 拒绝策略（Abort/CallerRuns/Discard/DiscardOldest）</li><li>为什么先入队再开线程：减少线程创建开销，队列满了才扩容</li></ul>`},
+ {q:"线程池大小怎么定？",a:`<ul><li>CPU 密集型：<strong>N + 1</strong>（N=核数）</li><li>IO 密集型：<strong>2N</strong> 或 <code>N * (1 + 等待时间/计算时间)</code></li><li>实际以压测为准；阿里巴巴规范禁用 Executors 快捷创建（无界队列/OOM 风险）</li></ul>`},
+ {q:"ThreadLocal 原理与内存泄漏？",a:`<ul><li>每个 Thread 持有 <code>ThreadLocalMap</code>，key 是 ThreadLocal 的<strong>弱引用</strong>，value 是强引用</li><li>key 被 GC 后 value 变成 <code>null key</code> 的孤儿 → 内存泄漏</li><li>必须 <code>finally { threadLocal.remove(); }</code>，线程池场景尤其重要（还会串数据）</li></ul>`},
+ {q:"AQS 是什么？",a:`<ul><li>AbstractQueuedSynchronizer：并发包锁的<strong>基石</strong>（ReentrantLock、Semaphore、CountDownLatch）</li><li>核心：<code>volatile int state</code> + CLH 双向等待队列</li><li>独占模式（锁）与共享模式（信号量）两种获取方式，子类只需实现 tryAcquire/tryRelease</li></ul>`},
+ {q:"synchronized 锁升级过程？",a:`<ul><li>无锁 → <strong>偏向锁</strong>（单线程重复获取，只记线程ID）→ <strong>轻量级锁</strong>（交替竞争，CAS 自旋）→ <strong>重量级锁</strong>（激烈竞争，OS 互斥量，阻塞）</li><li>锁只能升级不能降级；JDK15 后偏向锁默认废弃</li></ul>`}
+],
+"JVM":[
+ {q:"JVM 内存区域划分？",a:`<ul><li><strong>线程私有</strong>：程序计数器、虚拟机栈（栈帧：局部变量表/操作数栈/动态链接/返回地址）、本地方法栈</li><li><strong>线程共享</strong>：堆（新生代 Eden+2*Survivor / 老年代）、方法区（1.8 后为元空间 Metaspace，用本地内存）</li><li>堆外内存：DirectByteBuffer 的 DirectMemory</li></ul>`},
+ {q:"垃圾回收算法有哪些？",a:`<ul><li><strong>标记-清除</strong>：简单但产生碎片</li><li><strong>标记-复制</strong>：新生代用，Eden:S0:S1 = 8:1:1，无碎片但浪费空间</li><li><strong>标记-整理</strong>：老年代用，无碎片但移动对象成本高</li><li>分代收集 = 以上组合</li></ul>`},
+ {q:"对象什么时候进老年代？",a:`<ul><li>年龄达到阈值（默认 <strong>15</strong>，CMS 6）</li><li>大对象直接进（-XX:PretenureSizeThreshold）</li><li>动态年龄判定：Survivor 中同龄对象总和 > Survivor 一半</li><li>Minor GC 后 Survivor 放不下的直接晋升</li></ul>`},
+ {q:"常见垃圾收集器对比？",a:`<ul><li>CMS：并发标记清除，低停顿，但有碎片和并发失败风险，已废弃</li><li><strong>G1</strong>：Region 分区、可预测停顿（-XX:MaxGCPauseMillis），JDK9+ 默认</li><li>ZGC：着色指针+读屏障，停顿 <strong>&lt;1ms</strong>，支持 TB 级堆，JDK15+ 生产可用</li></ul>`},
+ {q:"什么是内存泄漏？排查思路？",a:`<ul><li>对象不再使用但 GC 无法回收（静态集合、ThreadLocal、监听器、连接未关）</li><li>排查：<code>-XX:+HeapDumpOnOutOfMemoryError</code> 拿 dump → MAT/JProfiler 分析支配树 → 找 GC Root 引用链</li><li>线上可用 <code>jmap -histo</code> 快速看对象分布</li></ul>`},
+ {q:"类加载过程与双亲委派？",a:`<ul><li>加载 → 验证 → 准备（static 变量赋零值）→ 解析 → 初始化（执行 clinit）</li><li>双亲委派：App → Platform(Ext) → Bootstrap，<strong>先委托父加载器</strong>，保证核心类安全与唯一</li><li>打破场景：SPI（线程上下文加载器）、Tomcat 隔离 webapp、热部署</li></ul>`}
+],
+"Spring / 框架":[
+ {q:"Spring Bean 的生命周期？",a:`<ul><li>实例化 → 属性注入 → <strong>Aware 回调</strong> → BeanPostProcessor 前置 → 初始化(@PostConstruct/InitializingBean) → 后置处理(AOP 代理在这生成) → 使用 → 销毁回调</li><li>AOP 代理由 <code>AnnotationAwareAspectJAutoProxyCreator</code>（一个 BeanPostProcessor）在初始化后创建</li></ul>`},
+ {q:"BeanFactory 和 FactoryBean 的区别？",a:`<ul><li>BeanFactory：IoC <strong>容器本身</strong>，生产 Bean 的工厂</li><li>FactoryBean：一个特殊的 Bean，<code>getObject()</code> 间接生产对象（MyBatis 的 SqlSessionFactoryBean）</li><li>取 FactoryBean 本身要加 <code>&</code> 前缀</li></ul>`},
+ {q:"循环依赖怎么解决的？",a:`<ul><li>仅限<strong>单例 + setter/字段注入</strong>，构造器注入无法解决</li><li>三级缓存：一级成品、二级半成品、三级 <code>ObjectFactory</code>（提前暴露工厂，AOP 需要它保证代理唯一）</li><li>A 实例化后先把工厂放三级缓存 → 注入 B → B 需要时从三级缓存拿到 A 的早期引用</li></ul>`},
+ {q:"事务失效的常见场景？",a:`<ul><li>方法<strong>非 public</strong>、同类内自调用（没走代理）、异常被 catch 吞掉</li><li>抛受检异常但没配 <code>rollbackFor</code>（默认只回滚 RuntimeException/Error）</li><li>类没被 Spring 管理、多线程调用、传播行为配错（NOT_SUPPORTED）</li></ul>`},
+ {q:"Spring MVC 请求处理流程？",a:`<ul><li>DispatcherServlet 收请求 → <strong>HandlerMapping</strong> 找 Handler → HandlerAdapter 调用（含参数解析）→ 返回 ModelAndView → ViewResolver 渲染 / @ResponseBody 直接写 JSON（HttpMessageConverter）</li></ul>`},
+ {q:"AOP 的实现原理？JDK 和 CGLIB 动态代理区别？",a:`<ul><li>JDK 代理：基于<strong>接口</strong>，Proxy + InvocationHandler，反射调用</li><li>CGLIB：继承目标类生成<strong>子类</strong>字节码，final 方法无法代理</li><li>Spring Boot 默认 CGLIB；有接口时也可配 JDK</li></ul>`},
+ {q:"Spring Boot 自动装配原理？",a:`<ul><li><code>@EnableAutoConfiguration</code> → <code>AutoConfigurationImportSelector</code></li><li>读取 <strong>META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports</strong>（2.7 前 spring.factories）</li><li>按 <code>@Conditional</code>（OnClass/OnMissingBean 等）过滤，符合条件才注册 Bean</li></ul>`}
+],
+"MySQL":[
+ {q:"InnoDB 和 MyISAM 的区别？",a:`<ul><li>InnoDB：<strong>事务、行锁、外键、聚簇索引</strong>、MVCC、崩溃恢复</li><li>MyISAM：表锁、非聚簇、支持全文索引（5.6 前），无事务</li><li>默认 InnoDB，纯读且无事务的报表类才考虑 MyISAM</li></ul>`},
+ {q:"聚簇索引和非聚簇索引？什么是回表？",a:`<ul><li>聚簇索引：叶子节点存<strong>整行数据</strong>（InnoDB 主键）；非聚簇（二级索引）叶子存<strong>主键值</strong></li><li>回表：二级索引查到主键后再去聚簇索引查整行</li><li>覆盖索引：查询列全在索引里，避免回表（explain 的 Using index）</li></ul>`},
+ {q:"索引什么时候失效？",a:`<ul><li>对索引列做函数/运算、隐式类型转换（字符串列传数字）</li><li>like 以 <code>%</code> 开头、OR 两侧有无索引列、联合索引不满足<strong>最左前缀</strong></li><li>优化器判断走索引更慢（区分度太低）会全表扫</li></ul>`},
+ {q:"什么是 MVCC？",a:`<ul><li>多版本并发控制：每行隐藏字段 <strong>trx_id、roll_pointer</strong> 指向 undo log 版本链</li><li>ReadView 决定可见版本：RC 每次查询新建 ReadView；RR 事务内<strong>复用第一次</strong>的 → 可重复读</li><li>RR 下 MVCC 解决快照读幻读，当前读靠 <strong>间隙锁</strong></li></ul>`},
+ {q:"RR 隔离级别如何解决幻读？",a:`<ul><li>快照读：MVCC 读历史版本，看不到新插入行</li><li>当前读（for update）：临键锁 <strong>Next-Key Lock = 记录锁 + 间隙锁</strong> 锁住范围阻止插入</li><li>快照读和当前读混用仍可能出现"幻读"，严格避免需全程加锁</li></ul>`},
+ {q:"慢 SQL 怎么优化？",a:`<ul><li>explain 看 type（至少 range）、key、rows、Extra（Using filesort/temporary 是坏信号）</li><li>优化：加/改索引、覆盖索引、只查需要的列、分页深翻页用游标 <code>where id > ?</code></li><li>再不行考虑读写分离、分库分表、冷热分离</li></ul>`},
+ {q:"大表深分页为什么慢？怎么优化？",a:`<ul><li><code>limit 1000000,20</code> 要扫过前 100 万行再丢弃</li><li>优化：子查询先定位主键 <code>where id >= (select id ... limit 1000000,1)</code> 或游标式 <code>where id > lastId limit 20</code></li></ul>`}
+],
+"Redis":[
+ {q:"Redis 为什么快？",a:`<ul><li><strong>纯内存</strong>操作 + 单线程免锁免上下文切换</li><li>IO 多路复用（epoll）事件驱动模型</li><li>高效数据结构：SDS、跳表、ziplist、intset 等；6.0 引入多线程 IO 但命令执行仍单线程</li></ul>`},
+ {q:"缓存穿透、击穿、雪崩的区别与解决？",a:`<ul><li><strong>穿透</strong>：查不存在的数据绕过缓存 → 缓存空值 / 布隆过滤器 / 参数校验</li><li><strong>击穿</strong>：热点 key 过期瞬间大量打库 → 互斥锁重建 / 逻辑过期不删除</li><li><strong>雪崩</strong>：大批 key 同时失效 → 过期时间加随机值、集群高可用、限流降级</li></ul>`},
+ {q:"Redis 持久化 RDB 和 AOF？",a:`<ul><li>RDB：定时快照（fork + COW），文件小恢复快，可能丢最后一次快照后的数据</li><li>AOF：追加写命令，appendfsync everysec 折中，重写（bgrewriteaof）压缩体积</li><li>4.0+ 混合持久化：RDB 骨架 + AOF 增量，兼顾两者</li></ul>`},
+ {q:"Redis 过期删除与内存淘汰策略？",a:`<ul><li>删除：<strong>惰性删除</strong>（访问时判断）+ <strong>定期抽样删除</strong></li><li>内存满时淘汰：noeviction（默认报错）、volatile/allkeys-lru、lfu、random、ttl</li><li>推荐 allkeys-lru 或 lfu 做纯缓存</li></ul>`},
+ {q:"如何用 Redis 实现分布式锁？有什么坑？",a:`<ul><li><code>SET key value NX EX 30</code>（原子），value 用唯一标识防误删，释放用 <strong>Lua 保证原子</strong></li><li>坑：业务超时锁先过期 → 看门狗续期（Redisson）；主从切换锁丢失 → RedLock（有争议）或业务幂等兜底</li></ul>`},
+ {q:"Redis 和数据库一致性怎么保证？",a:`<ul><li>常用：<strong>Cache Aside</strong>——先更新数据库，再删除缓存</li><li>删除而非更新缓存：避免并发写导致脏数据</li><li>更强一致：延迟双删、订阅 binlog（Canal）异步删、消息队列重试删除失败</li></ul>`}
+],
+"分布式 / 其他":[
+ {q:"消息队列的作用？如何保证消息不丢失？",a:`<ul><li>作用：异步、削峰、解耦</li><li>不丢三环节：<strong>生产者</strong>确认机制（ack/事务）、<strong>Broker</strong> 持久化+副本、<strong>消费者</strong>手动 ack 处理完再确认</li><li>幂等消费：唯一键/去重表，防重复投递</li></ul>`},
+ {q:"分布式 ID 生成方案？",a:`<ul><li>UUID：无序不适合做主键（页分裂）</li><li>数据库号段、Redis INCR：实现简单但强依赖组件</li><li><strong>雪花算法</strong>：64bit = 时间戳+机器ID+序列号，趋势递增；时钟回拨需处理</li></ul>`},
+ {q:"CAP 和 BASE 理论？",a:`<ul><li>CAP：一致性、可用性、分区容错三者最多取二，<strong>P 必选</strong>，所以是 CP 或 AP 之争</li><li>BASE：基本可用、软状态、最终一致 —— AP 的工程化实践</li><li>例子：ZK 偏 CP，Eureka 偏 AP，Nacos 支持 AP/CP 切换</li></ul>`},
+ {q:"HTTP 和 HTTPS 的区别？HTTPS 握手过程？",a:`<ul><li>HTTPS = HTTP + <strong>TLS</strong>：加密、完整性、身份认证，默认 443</li><li>握手：客户端发随机数+支持的套件 → 服务端返回证书+随机数 → 客户端验证证书、生成预主密钥（用证书公钥加密）→ 双方由三个随机数生成会话密钥</li><li>之后用对称加密通信，非对称只在握手阶段</li></ul>`},
+ {q:"从输入 URL 到页面展示发生了什么？",a:`<ul><li>DNS 解析（缓存→hosts→递归）→ TCP 三次握手（HTTPS 再 TLS 握手）→ 发送 HTTP 请求</li><li>服务端：负载均衡 → 应用处理 → 返回响应</li><li>浏览器：解析 HTML 构建 DOM/CSSOM → 渲染树 → 布局绘制；四次挥手断开</li></ul>`}
+]
+};
+const main = document.getElementById('main');
+const nav = document.getElementById('nav');
+let idx = 0;
+for (const [cat, qs] of Object.entries(DATA)) {
+  const id = 'cat-' + idx;
+  const t = document.createElement('h2'); t.className='cat-title'; t.id=id; t.textContent=cat; main.appendChild(t);
+  const li = document.createElement('a'); li.href='#'+id; li.textContent=cat; nav.appendChild(li);
+  qs.forEach(item => {
+    const d = document.createElement('div'); d.className='q';
+    d.innerHTML = `<button>${item.q}<span class="arrow">▼</span></button><div class="a"><div class="a-inner">${item.a}</div></div>`;
+    const btn = d.querySelector('button'), a = d.querySelector('.a');
+    btn.addEventListener('click', () => {
+      const open = d.classList.toggle('open');
+      a.style.maxHeight = open ? a.scrollHeight + 'px' : 0;
+    });
+    main.appendChild(d);
+  });
+  idx++;
+}
+const search = document.getElementById('search');
+search.addEventListener('input', () => {
+  const kw = search.value.trim().toLowerCase();
+  document.querySelectorAll('.q').forEach(q => q.classList.toggle('hidden', kw && !q.textContent.toLowerCase().includes(kw)));
+  document.querySelectorAll('.cat-title').forEach(t => {
+    let any = [...t.parentElement.querySelectorAll('.q')].some((q,i)=> DATA[t.id && t.textContent] ? true : !q.classList.contains('hidden'));
+    // simple: hide title if its next questions until next title all hidden
+  });
+  // hide empty categories
+  const titles = [...document.querySelectorAll('.cat-title')];
+  titles.forEach((t,i) => {
+    let sib = t.nextElementSibling, any = false;
+    while (sib && !sib.classList.contains('cat-title')) { if (!sib.classList.contains('hidden')) any = true; sib = sib.nextElementSibling; }
+    t.classList.toggle('hidden', kw && !any);
+    const link = [...nav.children].find(a=>a.textContent===t.textContent);
+    if (link) link.classList.toggle('hidden', kw && !any);
+  });
+});
+</script>
+</body>
+</html>
